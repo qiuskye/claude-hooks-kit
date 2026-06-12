@@ -1,5 +1,5 @@
 {
-  "_comment": "Merge the 'hooks' block into your ~/.claude/settings.json",
+  "_comment": "Merge the 'hooks' block into your ~/.claude/settings.json. macOS alternative: under Notification, swap notify-desktop.sh for { \"type\": \"command\", \"command\": \"$HOME/.claude/hooks-kit/hooks/notify-macos.sh\" }",
   "hooks": {
     "Notification": [
       {
@@ -17,11 +17,24 @@
         ]
       }
     ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/protect-paths.sh" }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
         "hooks": [
           { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/auto-backup.sh" }
+        ]
+      },
+      {
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/session-stats.sh" }
         ]
       }
     ]
