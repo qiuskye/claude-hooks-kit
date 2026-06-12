@@ -1,0 +1,29 @@
+{
+  "_comment": "Merge the 'hooks' block into your ~/.claude/settings.json",
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/notify-desktop.sh" },
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/agent-office.sh" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/stop-sound.sh" },
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/agent-office.sh" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/auto-backup.sh" }
+        ]
+      }
+    ]
+  }
+}
