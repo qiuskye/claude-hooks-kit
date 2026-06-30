@@ -19,9 +19,21 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/block-dangerous-bash.sh" }
+        ]
+      },
+      {
         "matcher": "Edit|Write",
         "hooks": [
           { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/protect-paths.sh" }
+        ]
+      },
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/protect-secrets.sh" }
         ]
       }
     ],
@@ -30,6 +42,12 @@
         "matcher": "Edit|Write",
         "hooks": [
           { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/auto-backup.sh" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/hooks-kit/hooks/audit-log.sh" }
         ]
       },
       {

@@ -12,6 +12,9 @@ Small, copy-paste-ready hooks for [Claude Code](https://claude.com/claude-code).
 | `auto-backup.sh` | PostToolUse | Keeps a timestamped copy of every file Claude edits, in `~/.claude/backups` |
 | `session-stats.sh` | PostToolUse | Appends `timestamp,session_id,tool_name` to `~/.claude/stats.csv` — free usage analytics |
 | `protect-paths.sh` | PreToolUse | Blocks edits to sensitive files (`.env`, `*secret*`, `*credential*`, `id_rsa`, `*.pem`) before they happen 🛡️ |
+| `protect-secrets.sh` | PreToolUse | Blocks **reading** *and* editing secret files (so they never enter context), while allowing safe templates like `.env.example` and covering `~/.ssh`, `~/.aws/credentials`, … 🔒 |
+| `block-dangerous-bash.sh` | PreToolUse | Blocks only catastrophic Bash commands (`rm -rf /`, `mkfs`, `dd of=/dev/…`, fork bombs, `git push --force` to `main`) — conservative, never touches everyday commands 🛑 |
+| `audit-log.sh` | PostToolUse | Appends every executed Bash command to `~/.claude/audit.log` (`timestamp | session_id | cwd | command`) — never blocks 📜 |
 | `agent-office.sh` | Notification / Stop | Feeds your live session events to [Agent Office](https://github.com/qiuskye/agent-office) 🏢 |
 
 ## How Claude Code hooks work
@@ -23,7 +26,7 @@ Claude Code fires events at key moments of a session and runs your configured co
 - **PreToolUse** — fires *before* a tool runs. Payload includes `.tool_name` and `.tool_input` (e.g. `.tool_input.file_path` for Edit/Write). **Exit code 2 blocks the tool call** — Claude never executes it, and your stderr is fed back to the model as the reason. Exit 0 lets it through.
 - **PostToolUse** — fires *after* a tool ran, same payload shape plus the tool's response.
 
-A `matcher` in `settings.json` (e.g. `"Edit|Write"`) restricts Pre/PostToolUse hooks to specific tools; omit it to catch everything. All scripts here parse stdin with `python3 -c` and end every fallible command with `|| true`, so a broken notifier or a missing file never breaks your Claude session — the only intentional non-zero exit is `protect-paths.sh`'s blocking `exit 2`.
+A `matcher` in `settings.json` (e.g. `"Edit|Write"`) restricts Pre/PostToolUse hooks to specific tools; omit it to catch everything. All scripts here parse stdin with `python3 -c` and end every fallible command with `|| true`, so a broken notifier or a missing file never breaks your Claude session — the only intentional non-zero exits are the blocking `exit 2` of the guard hooks (`protect-paths.sh`, `protect-secrets.sh`, `block-dangerous-bash.sh`).
 
 ## Install
 
@@ -38,7 +41,7 @@ Then add the hooks you want to `~/.claude/settings.json` (see `settings-example.
 
 - **Linux**: `notify-desktop.sh` uses `notify-send` (libnotify) and `stop-sound.sh` uses `paplay` with the freedesktop sound theme — both ship with most desktop distros.
 - **macOS**: use `notify-macos.sh` instead of `notify-desktop.sh`; it relies only on the built-in `osascript`. For the Stop sound, swap `paplay ...` for `afplay /System/Library/Sounds/Glass.aiff` in `stop-sound.sh`.
-- Everything else (`auto-backup.sh`, `session-stats.sh`, `protect-paths.sh`, `agent-office.sh`) is portable as-is.
+- Everything else (`auto-backup.sh`, `session-stats.sh`, `protect-paths.sh`, `protect-secrets.sh`, `block-dangerous-bash.sh`, `audit-log.sh`, `agent-office.sh`) is portable as-is.
 
 ## Customizing protect-paths
 
